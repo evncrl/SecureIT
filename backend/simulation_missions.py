@@ -151,6 +151,43 @@ WORKSPACE_MISSIONS: dict[str, dict[str, Any]] = {
             }
         ],
     },
+    "adware_pop_up": {
+        **_base_mission("adware_pop_up"),
+        "mission_title": "Hard Simulation — Suspicious Installer Popup",
+        "story": (
+            "You see an unexpected installer prompt while browsing the web. It claims your browser is infected and asks you to install a cleaner immediately. "
+            "Inspect the message, flag suspicious signs, and decide whether to trust it."
+        ),
+        "objectives": [
+            "Review the installer popup in the browser workspace",
+            "Flag 2–3 suspicious signs you discover",
+            "Submit an incident report without installing the program",
+        ],
+        "skills_learned": [
+            "Adware recognition",
+            "Popup analysis",
+            "Safe software installation practices",
+        ],
+        "tools": ["browser", "flag_tool"],
+        "sim_template": "simulations/adware_hard.html",
+        "popup": {
+            "title": "Your browser is infected!",
+            "body": "Your browser is running slowly. Install the recommended cleaner now to speed it up.",
+            "publisher": "UltraBoost Software",
+            "cta": "Install now",
+            "url": "https://cleaner-boost.example/install",
+        },
+        "signs": [
+            {"id": "scare_language", "label": "Scare language"},
+            {"id": "unknown_publisher", "label": "Unknown publisher"},
+            {"id": "urgent_install", "label": "Urgent install prompt"},
+        ],
+        "tasks": [
+            {"id": "inspect_popup", "objective_index": 0, "label": "Inspect the popup text and source", "action": "inspect_popup"},
+            {"id": "flag_signs", "objective_index": 1, "label": "Flag suspicious signs", "action": "flag_signs", "required": 2},
+            {"id": "submit_report", "objective_index": 2, "label": "Submit incident report", "action": "submit_report"},
+        ],
+    },
     "sql_injection": {
         **_base_mission("sql_injection"),
         "mission_title": "Hard Simulation — Vulnerable Admin Login",

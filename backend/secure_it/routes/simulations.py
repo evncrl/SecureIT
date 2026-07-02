@@ -100,10 +100,19 @@ def phishing_fake_email_page():
     return simulation_overview_page("phishing_fake_email")
 
 
+@login_required
+def adware_pop_up_page():
+    return simulation_overview_page("adware_pop_up")
+
+
 EASY_SIMULATION_PAGES: dict[str, dict[str, str]] = {
     "phishing_fake_email": {
         "template": "simulations/phishing_easy.html",
         "interface_key": "email_data",
+    },
+    "adware_pop_up": {
+        "template": "simulations/adware_easy.html",
+        "interface_key": "popup_data",
     },
     "sql_injection": {
         "template": "simulations/sql_injection_easy.html",

@@ -113,6 +113,7 @@ def create_app():
     from .routes.profile import profile_page
     from .routes.quizzes import quizzes_page
     from .routes.simulations import (
+        adware_pop_up_page,
         phishing_fake_email_page,
         simulation_complete_page,
         simulation_easy_complete_page,
@@ -140,6 +141,7 @@ def create_app():
     app.add_url_rule("/modules/category/<category_id>", endpoint="modules_category_page", view_func=modules_category_page)
     app.add_url_rule("/simulations", endpoint="simulations_page", view_func=simulations_page)
     app.add_url_rule("/phishing_fake_email", endpoint="phishing_fake_email_page", view_func=phishing_fake_email_page)
+    app.add_url_rule("/adware_pop_up", endpoint="adware_pop_up_page", view_func=adware_pop_up_page)
     app.add_url_rule("/simulations/<attack_id>", endpoint="simulation_overview_page", view_func=simulation_overview_page)
     app.add_url_rule("/simulations/<attack_id>/easy", endpoint="simulation_easy_page", view_func=simulation_easy_page)
     app.add_url_rule(

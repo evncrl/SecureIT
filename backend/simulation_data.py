@@ -782,6 +782,110 @@ def _placeholder_module(
     }
 
 
+ADWARE_POP_UP_STEPS = [
+    {
+        "title": "Suspicious browser installer popup",
+        "narrative": "A pop-up offers a free system cleaner and urges you to install it immediately.",
+        "interface_type": "popup",
+        "interface": {
+            "title": "Your browser is infected!",
+            "body": "Your browser is running slowly. Install the recommended cleaner now to speed it up.",
+            "publisher": "UltraBoost Software",
+            "cta": "Install now",
+            "url": "https://cleaner-boost.example/install",
+        },
+        "choices": [
+            _choice(
+                "install",
+                "Install the recommended cleaner",
+                "You installed an unwanted program that keeps showing ads and slows down the browser.",
+                "The installer uses scare tactics and a suspicious publisher to push software you do not need.",
+                0,
+            ),
+            _choice(
+                "close",
+                "Close the pop-up and scan the system",
+                "You avoided the adware and verified the system through a trusted scanner.",
+                "Closing the popup and checking the system with a trusted tool is the safer response.",
+                100,
+                is_best=True,
+            ),
+        ],
+    }
+]
+
+ADWARE_POP_UP_QUIZ = [
+    {
+        "question": "What is the safest response to an unexpected installer pop-up that claims your browser is infected?",
+        "options": [
+            "Click the install button immediately to fix the issue",
+            "Close the pop-up and verify through a trusted security tool or browser settings",
+            "Share the link with friends to see if they also get the message",
+            "Disable your browser updates so the pop-up stops appearing",
+        ],
+        "correct": 1,
+        "explanation": "Unexpected security pop-ups often try to trick you into installing unwanted software. Closing them and verifying through trusted tools is safer.",
+    },
+    {
+        "question": "Which sign strongly suggests the popup is adware rather than a legitimate security warning?",
+        "options": [
+            "It appears in a normal browser tab",
+            "It uses urgent scare language and an unknown publisher",
+            "It only shows once after a browser restart",
+            "It offers a free software update",
+        ],
+        "correct": 1,
+        "explanation": "Adware often uses fear, urgency, and vague publishers to trick users into installing unwanted software.",
+    },
+]
+
+ADWARE_POP_UP_EASY, ADWARE_POP_UP_HARD = _simulation_block(
+    ADWARE_POP_UP_STEPS,
+    indicators=[
+        {
+            "element": "scare_message",
+            "title": "Scare-based warning",
+            "description": "The message uses fear and urgency to push you into acting quickly.",
+            "wrong": "Your browser is infected!",
+            "correct": "Legitimate security messages usually explain the issue clearly and do not pressure you to install a program immediately.",
+        },
+        {
+            "element": "urgency",
+            "title": "Urgent install prompt",
+            "description": "The popup tells you to install something right away, which is a common adware tactic.",
+            "wrong": "Install now",
+            "correct": "A trusted tool should let you review the details before you agree to install anything.",
+        },
+        {
+            "element": "publisher",
+            "title": "Unknown publisher",
+            "description": "The software name is from an unknown or suspicious publisher.",
+            "wrong": "UltraBoost Software",
+            "correct": "You should prefer recognized developers and official app stores for software installation.",
+        },
+        {
+            "element": "download_link",
+            "title": "Suspicious download link",
+            "description": "The popup offers a software install from an unfamiliar domain.",
+            "wrong": "https://cleaner-boost.example/install",
+            "correct": "Trusted installers should come from an official website or source you already know and trust.",
+        },
+        {
+            "element": "url",
+            "title": "Unfamiliar source",
+            "description": "The popup source URL is not a familiar security vendor or official download page.",
+            "wrong": "cleaner-boost.example",
+            "correct": "Check the domain carefully and avoid installing software from suspicious or look-alike websites.",
+        },
+    ],
+    signs=[
+        {"id": "scare_language", "label": "Scare language"},
+        {"id": "unknown_publisher", "label": "Unknown publisher"},
+        {"id": "urgent_install", "label": "Urgent install prompt"},
+    ],
+)
+
+
 ATTACKS: dict[str, dict[str, Any]] = {
     "phishing_fake_email": {
         "id": "phishing_fake_email",
@@ -866,6 +970,55 @@ ATTACKS: dict[str, dict[str, Any]] = {
         "Social-Based Attacks",
         image="img/modules/phishing-website/module_phishing_website.jpg",
     ),
+    "adware_pop_up": {
+        "id": "adware_pop_up",
+        "name": "Adware: Pop-up Installer",
+        "icon": "🧲",
+        "image": "img/modules/adware/module_adware.jpg",
+        "difficulty": "Beginner",
+        "short_description": "Learn to recognize adware-style installer pop-ups that try to trick you into installing unwanted software.",
+        "category": "malware_based",
+        "category_label": "Malware-Based Attacks",
+        "overview": {
+            "explanation": "Adware is unwanted software that usually arrives through misleading pop-ups, fake update prompts, or bundled installs and is designed to flood you with ads or slow your system down.",
+            "why_used": "Attackers and software vendors use adware because it can generate revenue through aggressive advertising or by steering users to bundled products.",
+            "how_encountered": "You may see adware through browser pop-ups, fake software updates, or free app installers.",
+            "how_it_happens": [
+                "The user sees a convincing pop-up claiming the browser or system needs urgent maintenance.",
+                "The pop-up pushes a download or installer that is not actually needed.",
+                "The unwanted app installs and starts showing ads or modifying browser settings.",
+            ],
+            "warning_signs": [
+                "Urgent scare language",
+                "Unknown publisher or unfamiliar download source",
+                "Offers to install software immediately",
+                "Fake browser or system cleanup alerts",
+            ],
+            "prevention_tips": [
+                "Close suspicious pop-ups instead of clicking the install button",
+                "Install software only from official sources",
+                "Keep browser and security tools updated",
+                "Use your browser or OS built-in app management to review installed software",
+            ],
+        },
+        "easy_simulation": ADWARE_POP_UP_EASY,
+        "hard_simulation": ADWARE_POP_UP_HARD,
+        "quiz": ADWARE_POP_UP_QUIZ,
+        "info_page": {
+            "spotlight": [
+                {
+                    "key": "about",
+                    "heading": "About",
+                    "text": "Adware is unwanted software that usually arrives through misleading pop-ups, fake update prompts, or bundled installs and is designed to flood you with ads or slow your system down.",
+                },
+                {
+                    "key": "origin",
+                    "heading": "Origin",
+                    "text": "Adware is commonly bundled with free software, browser extensions, or deceptive download prompts that encourage users to install more than they intended.",
+                },
+            ],
+        },
+    },
     "social_engineering": {
         "id": "social_engineering",
         "name": "Social Engineering",
