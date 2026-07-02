@@ -105,6 +105,11 @@ def adware_pop_up_page():
     return simulation_overview_page("adware_pop_up")
 
 
+@login_required
+def evil_twin_page():
+    return simulation_overview_page("evil_twin")
+
+
 EASY_SIMULATION_PAGES: dict[str, dict[str, str]] = {
     "phishing_fake_email": {
         "template": "simulations/phishing_easy.html",
@@ -113,6 +118,10 @@ EASY_SIMULATION_PAGES: dict[str, dict[str, str]] = {
     "adware_pop_up": {
         "template": "simulations/adware_easy.html",
         "interface_key": "popup_data",
+    },
+    "evil_twin": {
+        "template": "simulations/evil_twin_easy.html",
+        "interface_key": "wifi_data",
     },
     "sql_injection": {
         "template": "simulations/sql_injection_easy.html",

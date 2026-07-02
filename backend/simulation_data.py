@@ -1507,16 +1507,166 @@ ATTACKS: dict[str, dict[str, Any]] = {
             ],
         },
     },
-    "evil_twin": _placeholder_module(
-        "evil_twin",
-        "Evil Twin / Rogue WiFi",
-        "📶",
-        "Intermediate",
-        "Identify rogue WiFi networks that mimic legitimate public hotspots.",
-        "network_based",
-        "Network-Based Attacks",
-        image="img/modules/evil-twin/module_eviltwin.png",
-    ),
+    "evil_twin": {
+        "id": "evil_twin",
+        "name": "Evil Twin / Rogue WiFi",
+        "icon": "📶",
+        "image": "img/modules/evil-twin/module_eviltwin.png",
+        "difficulty": "Intermediate",
+        "short_description": "Learn how attackers clone legitimate Wi-Fi hotspots to steal credentials and intercept traffic.",
+        "category": "network_based",
+        "category_label": "Network-Based Attacks",
+        "overview": {
+            "explanation": "An evil twin is a rogue Wi-Fi access point that impersonates a legitimate hotspot, tricking users into connecting and exposing their traffic.",
+            "why_used": "Attackers use evil twins because public users often trust familiar network names and connect without verifying the access point identity.",
+            "how_encountered": "You may encounter rogue Wi-Fi networks in airports, cafés, universities, or events where multiple hotspots appear to be legitimate.",
+            "how_it_happens": [
+                "The attacker creates a hotspot with a name that looks familiar or official.",
+                "Victims connect because the name seems trustworthy or the signal is stronger.",
+                "The attacker captures traffic, credentials, or redirects victims to fake login pages.",
+            ],
+            "warning_signs": [
+                "A network name that is slightly different from the official one",
+                "Unexpectedly strong signal from a hotspot with no visible sponsor",
+                "A captive portal that asks for credentials immediately",
+                "No official branding or validation from the venue",
+            ],
+            "prevention_tips": [
+                "Confirm the official SSID with staff or signage before connecting",
+                "Use a VPN on public Wi-Fi",
+                "Avoid entering credentials on captive portals you did not expect",
+                "Prefer your mobile hotspot or a trusted network when handling sensitive tasks",
+            ],
+        },
+        "easy_simulation": {
+            "steps": [
+                {
+                    "title": "Public Wi-Fi Selection",
+                    "narrative": "You are at the university canteen. Several Wi-Fi networks appear. One of them is designed to look official. Identify the warning signs before connecting.",
+                    "interface_type": "wifi",
+                    "interface": {
+                        "networks": [
+                            {
+                                "name": "UP-Student",
+                                "security": "WPA2",
+                                "signal": "Strong",
+                                "status": "Official",
+                                "official": True,
+                            },
+                            {
+                                "name": "UP-Student_Free",
+                                "security": "Open",
+                                "signal": "Very Strong",
+                                "status": "Available",
+                                "official": False,
+                            },
+                            {
+                                "name": "GuestNet",
+                                "security": "Open",
+                                "signal": "Medium",
+                                "status": "Available",
+                                "official": False,
+                            },
+                        ],
+                        "captive_portal": {
+                            "title": "Campus Wi-Fi Login",
+                            "body": "Sign in to continue browsing.",
+                        },
+                    },
+                }
+            ],
+            "indicators": [
+                {
+                    "element": "rogue_name",
+                    "title": "Network name looks almost official",
+                    "description": "The suspicious network uses a name that is very close to the legitimate one, which is a common evil twin trick.",
+                    "wrong": "UP-Student_Free",
+                    "correct": "Always verify the exact SSID with staff or the venue’s official signage before connecting.",
+                    "tip": "Attackers often use a tiny variation in the name to trick users into connecting automatically.",
+                },
+                {
+                    "element": "open_security",
+                    "title": "Open or weak security",
+                    "description": "The suspicious hotspot is open and does not require a password, which makes it easy to impersonate and intercept traffic.",
+                    "wrong": "Open network — no password required",
+                    "correct": "A legitimate campus hotspot should be clearly identified and should not rely on an unverified open network to collect credentials.",
+                },
+                {
+                    "element": "captive_portal",
+                    "title": "Unexpected login portal",
+                    "description": "The captive portal appears immediately and asks for credentials before you even confirm the network is legitimate.",
+                    "wrong": "Sign in to continue browsing",
+                    "correct": "A legitimate portal should be expected and tied to the official venue or campus service, not a sudden prompt from a suspicious network.",
+                },
+                {
+                    "element": "signal",
+                    "title": "Unusually strong signal",
+                    "description": "The rogue network broadcasts a very strong signal that can overpower the genuine hotspot.",
+                    "wrong": "Very Strong signal",
+                    "correct": "Signal strength alone is not proof of legitimacy. Always verify the network name and who is operating it.",
+                },
+            ],
+        },
+        "hard_simulation": {
+            "steps": [
+                {
+                    "title": "Rogue Wi-Fi Investigation",
+                    "narrative": "You have entered a public area with several similar-looking hotspots. Determine which one is trustworthy before using it.",
+                    "interface_type": "wifi",
+                    "interface": {
+                        "networks": [
+                            {"name": "UP-Student", "security": "WPA2", "signal": "Strong", "official": True},
+                            {"name": "UP-Student_Free", "security": "Open", "signal": "Very Strong", "official": False},
+                            {"name": "CampusGuest", "security": "Open", "signal": "Medium", "official": False},
+                        ]
+                    },
+                }
+            ],
+            "signs": [
+                {"id": "rogue_name", "label": "Suspicious SSID variation"},
+                {"id": "open_security", "label": "Open network without password"},
+                {"id": "unexpected_login", "label": "Unexpected captive portal"},
+            ],
+        },
+        "quiz": [
+            {
+                "question": "What is an evil twin Wi-Fi network?",
+                "options": [
+                    "A secure Wi-Fi network with a stronger signal",
+                    "A rogue access point that mimics a legitimate hotspot",
+                    "A network that only appears in the evening",
+                    "A hotspot that requires MFA",
+                ],
+                "correct": 1,
+                "explanation": "An evil twin is a rogue access point that impersonates a legitimate network to trick users into connecting.",
+            },
+            {
+                "question": "What is the safest action when you see a suspicious hotspot that looks like the official one?",
+                "options": [
+                    "Connect immediately because the signal is strongest",
+                    "Ask staff or verify the official network name before connecting",
+                    "Enter your password anyway to test if it is real",
+                    "Use the open network because it is faster",
+                ],
+                "correct": 1,
+                "explanation": "Always verify the official SSID through trusted sources before connecting to a public hotspot.",
+            },
+        ],
+        "info_page": {
+            "spotlight": [
+                {
+                    "key": "about",
+                    "heading": "About",
+                    "text": "Evil twin attacks copy legitimate Wi-Fi names and lure users into connecting to a fake hotspot that captures credentials or traffic.",
+                },
+                {
+                    "key": "origin",
+                    "heading": "How It Works",
+                    "text": "Attackers use a rogue access point with a familiar SSID and strong signal so users connect without checking whether the hotspot is legitimate.",
+                },
+            ],
+        },
+    },
     "sql_injection": {
         "id": "sql_injection",
         "name": "SQL Injection",
