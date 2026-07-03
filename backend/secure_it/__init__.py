@@ -110,6 +110,7 @@ def create_app():
     from .routes.leaderboard import leaderboard_page
     from .routes.collection import collection_page, set_namecard_page
     from .routes.modules import modules_category_page, modules_page
+    from .routes.community import forum_page
     from .routes.profile import profile_page
     from .routes.quizzes import quizzes_page
     from .routes.simulations import (
@@ -159,6 +160,7 @@ def create_app():
     app.add_url_rule("/simulations/<attack_id>/quiz", endpoint="simulation_quiz_page", view_func=simulation_quiz_page)
     app.add_url_rule("/simulations/<attack_id>/quiz/submit", methods=["POST"], endpoint="simulation_quiz_submit_page", view_func=simulation_quiz_submit_page)
     app.add_url_rule("/quizzes", endpoint="quizzes_page", view_func=quizzes_page)
+    app.add_url_rule("/community", methods=["GET", "POST"], endpoint="forum_page", view_func=forum_page)
     app.add_url_rule("/admin", endpoint="admin_page", view_func=admin_page)
     app.add_url_rule("/admin/users", endpoint="admin_users_page", view_func=admin_users_page)
     app.add_url_rule("/logout", methods=["POST"], endpoint="logout_page", view_func=logout_page)

@@ -1,0 +1,489 @@
+{% extends 'app_base.html' %}
+
+{% block page_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-v2.css') }}">
+<style>
+.dv2-section__subtitle { font-size: 0.9rem; color: #9ca3af; margin: 4px 0 0; }
+.dv2-alert {
+  padding: 16px 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  color: #e5e7eb;
+}
+.dv2-alert--success {
+  border-color: rgba(0,255,159,0.35);
+  background: rgba(0,255,159,0.08);
+  color: #c7ffe5;
+}
+.dv2-alert--danger {
+  border-color: rgba(239,68,68,0.35);
+  background: rgba(248,113,113,0.08);
+  color: #fee2e2;
+}
+.dv2-post-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+}
+.dv2-post-form__label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #fff;
+}
+.dv2-post-form__input {
+  min-height: 160px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03);
+  color: #e5e7eb;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+.dv2-post-form__input:focus {
+  outline: none;
+  border-color: rgba(0,255,159,0.45);
+  box-shadow: 0 0 0 3px rgba(0,255,159,0.08);
+}
+.dv2-post-form__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dv2-post-form__hint {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+.dv2-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 144px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(0,255,159,0.4);
+  background: rgba(0,255,159,0.12);
+  color: #00ff9f;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: transform 0.18s ease, background 0.18s ease;
+  cursor: pointer;
+}
+.dv2-btn:hover {
+  background: rgba(0,255,159,0.2);
+  transform: translateY(-1px);
+}
+.dv2-thread-list {
+  display: grid;
+  gap: 16px;
+}
+.dv2-thread-card {
+  padding: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+  color: #d1d5db;
+}
+.dv2-thread-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dv2-thread-card__author {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fff;
+}
+.dv2-thread-card__meta {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+.dv2-thread-card__body {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+.dv2-thread-card__author-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dv2-thread-card__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(0,255,159,0.12);
+  color: #00ff9f;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+.dv2-thread-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: rgba(255,255,255,0.01);
+}
+  .dv2-thread-card__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dv2-inline-form {
+    display: inline;
+  }
+  .dv2-like-button,
+  .dv2-link-button {
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+    padding: 0;
+  }
+  .dv2-like-button:hover,
+  .dv2-link-button:hover {
+    color: #00ff9f;
+  }
+  .dv2-post-form--inline {
+    margin-top: 12px;
+    padding: 16px;
+    background: rgba(255,255,255,0.04);
+  }
+  .dv2-post-form__footer--end {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  .dv2-thread-card__comment-summary {
+    display: flex;
+    gap: 18px;
+    color: #9ca3af;
+    font-size: 0.8rem;
+    margin: 14px 0 8px;
+  }
+  .dv2-comment-list {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .dv2-comment-card {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .dv2-comment-card__avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: rgba(0,255,159,0.12);
+    color: #00ff9f;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+  }
+  .dv2-comment-card__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .dv2-comment-card__content {
+    flex: 1;
+  }
+  .dv2-comment-card__author {
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+  .dv2-comment-card__meta {
+    color: #9ca3af;
+    font-size: 0.75rem;
+    margin-bottom: 6px;
+  }
+  .dv2-comment-card__body {
+    margin: 0;
+    color: #d1d5db;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .dv2-comment-form {
+    display: grid;
+    gap: 10px;
+  }
+  .dv2-comment-form__label {
+    font-size: 0.75rem;
+    color: #9ca3af;
+  }
+  .dv2-comment-form__input {
+    width: 100%;
+    min-height: 96px;
+    padding: 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    color: #e5e7eb;
+    resize: vertical;
+  }
+  .dv2-btn--small {
+    min-width: 110px;
+    padding: 9px 14px;
+  }
+  .community-page-grid {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 720px) 360px;
+    gap: 24px;
+    align-items: start;
+    width: 100%;
+    justify-content: center;
+  }
+  @media (max-width: 1100px) {
+    .community-page-grid { grid-template-columns: 1fr; }
+  }
+  .community-sidebar-left {
+    display: grid;
+    gap: 24px;
+  }
+  .community-main {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="community-page-grid">
+  <aside class="community-sidebar-left dv2-sidebar">
+    <div class="dv2-namecard">
+      <div class="dv2-namecard__avatar-wrap">
+        {% if profile.profile_picture %}
+        <img class="dv2-namecard__avatar" src="{{ profile.profile_picture if profile.profile_picture.startswith('http') else url_for('static', filename=profile.profile_picture) }}" alt="">
+        {% else %}
+        <div class="dv2-namecard__avatar dv2-namecard__avatar--initials">{{ display_name[:2] | upper }}</div>
+        {% endif %}
+      </div>
+      <div class="dv2-namecard__info">
+        <div class="dv2-namecard__name">{{ display_name }}</div>
+        <div class="dv2-namecard__level">{{ profile.level }} · {{ profile.year_level or 'Active Learner' }}</div>
+        <div class="dv2-namecard__pts">{{ profile.points }} pts</div>
+      </div>
+      <span class="dv2-namecard__chevron">▾</span>
+    </div>
+
+    <div class="dv2-kpi-row">
+      <div class="dv2-kpi">
+        <span class="dv2-kpi__icon">🔥</span>
+        <span class="dv2-kpi__val">{{ profile.simulations_completed | length }}</span>
+        <span class="dv2-kpi__label">Completed</span>
+      </div>
+      <div class="dv2-kpi">
+        <span class="dv2-kpi__icon">🎯</span>
+        <span class="dv2-kpi__val">{{ level_progress.percent_in_level }}%</span>
+        <span class="dv2-kpi__label">Level progress</span>
+      </div>
+      <div class="dv2-kpi">
+        <span class="dv2-kpi__icon">🏅</span>
+        <span class="dv2-kpi__val">{% if rank %}#{{ rank }}{% else %}—{% endif %}</span>
+        <span class="dv2-kpi__label">Rank</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="community-main dv2-main">
+    <section class="dv2-section">
+      <div class="dv2-section__head">
+        <div>
+          <h2 class="dv2-section__title">🗣 Community Forum</h2>
+          <p class="dv2-section__subtitle">Ask questions, share insights, and learn from your peers.</p>
+        </div>
+        <a href="{{ url_for('dashboard_page') }}" class="dv2-view-all">Back to dashboard</a>
+      </div>
+
+      {% if error %}
+      <div class="dv2-alert dv2-alert--danger">{{ error }}</div>
+      {% endif %}
+      {% if success %}
+      <div class="dv2-alert dv2-alert--success">{{ success }}</div>
+      {% endif %}
+
+      <form action="{{ url_for('forum_page') }}" method="post" class="dv2-post-form">
+        <label for="forum-content" class="dv2-post-form__label">New post</label>
+        <textarea id="forum-content" name="content" rows="5" class="dv2-post-form__input" placeholder="Share your question or insight..."></textarea>
+        <div class="dv2-post-form__footer">
+          <span class="dv2-post-form__hint">Keep posts friendly, helpful, and relevant to cybersecurity training.</span>
+          <button type="submit" class="dv2-btn">Post to forum</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="dv2-section">
+      <div class="dv2-section__head">
+        <h2 class="dv2-section__title">Latest posts</h2>
+        <span class="dv2-view-all dv2-view-all--muted">Updated in real time</span>
+      </div>
+
+      <div class="dv2-thread-list">
+        {% if posts %}
+          {% for post in posts %}
+          <article class="dv2-thread-card">
+            <div class="dv2-thread-card__header">
+              <div class="dv2-thread-card__author-block">
+                <div class="dv2-thread-card__avatar">
+                  {% if post.profile_picture %}
+                    <img src="{{ post.profile_picture if post.profile_picture.startswith('http') else url_for('static', filename=post.profile_picture) }}" alt="{{ post.author_name }}">
+                  {% else %}
+                    {{ post.author_name[:2] | upper }}
+                  {% endif %}
+                </div>
+                <div>
+                  <p class="dv2-thread-card__author">{{ post.author_name or 'Secure-IT Learner' }}</p>
+                  <p class="dv2-thread-card__meta">
+                    {{ post.created_at | string | truncate(16, true, '') }}
+                    {% if post.updated_at %}
+                    · Updated
+                    {% endif %}
+                  </p>
+                </div>
+              </div>
+              <div class="dv2-thread-card__actions">
+                <form action="{{ url_for('forum_page') }}" method="post" class="dv2-inline-form">
+                  <input type="hidden" name="action" value="like">
+                  <input type="hidden" name="post_id" value="{{ post.id }}">
+                  <button type="submit" class="dv2-like-button">
+                    {{ 'Unlike' if post.liked_by_viewer else 'Like' }} · {{ post.likes_count }}
+                  </button>
+                </form>
+                {% if post.is_author %}
+                <a href="{{ url_for('forum_page', edit_id=post.id) }}" class="dv2-link-button">Edit</a>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if edit_id == post.id and post.is_author %}
+            <form action="{{ url_for('forum_page') }}" method="post" class="dv2-post-form dv2-post-form--inline">
+              <input type="hidden" name="action" value="update">
+              <input type="hidden" name="post_id" value="{{ post.id }}">
+              <label for="forum-content-{{ post.id }}" class="dv2-post-form__label">Update your post</label>
+              <textarea id="forum-content-{{ post.id }}" name="content" rows="4" class="dv2-post-form__input">{{ post.content }}</textarea>
+              <div class="dv2-post-form__footer dv2-post-form__footer--end">
+                <a href="{{ url_for('forum_page') }}" class="dv2-link-button dv2-link-button--muted">Cancel</a>
+                <button type="submit" class="dv2-btn">Save changes</button>
+              </div>
+            </form>
+            {% else %}
+            <p class="dv2-thread-card__body">{{ post.content }}</p>
+            {% endif %}
+
+            <div class="dv2-thread-card__comment-summary">
+              <span>{{ post.likes_count }} likes</span>
+              <span>{{ post.comments | length }} comments</span>
+            </div>
+
+            {% if post.comments %}
+            <div class="dv2-comment-list">
+              {% for comment in post.comments[-3:] %}
+              <div class="dv2-comment-card">
+                <div class="dv2-comment-card__avatar">
+                  {% if comment.profile_picture %}
+                    <img src="{{ comment.profile_picture if comment.profile_picture.startswith('http') else url_for('static', filename=comment.profile_picture) }}" alt="{{ comment.author_name }}">
+                  {% else %}
+                    {{ comment.author_name[:2] | upper }}
+                  {% endif %}
+                </div>
+                <div class="dv2-comment-card__content">
+                  <p class="dv2-comment-card__author">{{ comment.author_name }}</p>
+                  <p class="dv2-comment-card__meta">{{ comment.created_at | string | truncate(16, true, '') }}</p>
+                  <p class="dv2-comment-card__body">{{ comment.content }}</p>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <form action="{{ url_for('forum_page') }}" method="post" class="dv2-comment-form">
+              <input type="hidden" name="action" value="comment">
+              <input type="hidden" name="post_id" value="{{ post.id }}">
+              <label for="comment-content-{{ post.id }}" class="dv2-comment-form__label">Add a comment</label>
+              <textarea id="comment-content-{{ post.id }}" name="content" rows="3" class="dv2-comment-form__input" placeholder="Write a quick reply..."></textarea>
+              <button type="submit" class="dv2-btn dv2-btn--small">Comment</button>
+            </form>
+          </article>
+          {% endfor %}
+        {% else %}
+        <div class="dv2-thread-card dv2-thread-card--empty">
+          <p>No posts yet. Start the conversation by sharing a tip or asking a question.</p>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <aside class="dv2-sidebar">
+    <div class="dv2-namecard">
+      <div class="dv2-namecard__avatar dv2-namecard__avatar--initials">C</div>
+      <div class="dv2-namecard__info">
+        <p class="dv2-namecard__name">Community Hub</p>
+        <p class="dv2-namecard__level">Connect with other learners and share challenge insights.</p>
+      </div>
+    </div>
+
+    <div class="dv2-collect-card">
+      <div class="dv2-collect-card__head">
+        <button type="button" class="dv2-collect-nav" aria-hidden="true">•</button>
+        <span class="dv2-collect-card__label">Forum Guidelines</span>
+        <button type="button" class="dv2-collect-nav" aria-hidden="true">•</button>
+      </div>
+      <ul class="dv2-collect-list is-active">
+        <li class="dv2-collect-item is-earned">
+          <span class="dv2-collect-item__icon">✅</span>
+          <div class="dv2-collect-item__info">
+            <span class="dv2-collect-item__name">Be kind</span>
+            <span class="dv2-collect-item__sub">Keep discussions respectful and constructive.</span>
+          </div>
+        </li>
+        <li class="dv2-collect-item is-earned">
+          <span class="dv2-collect-item__icon">💬</span>
+          <div class="dv2-collect-item__info">
+            <span class="dv2-collect-item__name">Stay on topic</span>
+            <span class="dv2-collect-item__sub">Share content related to modules and cybersecurity learning.</span>
+          </div>
+        </li>
+        <li class="dv2-collect-item is-earned">
+          <span class="dv2-collect-item__icon">🎯</span>
+          <div class="dv2-collect-item__info">
+            <span class="dv2-collect-item__name">Help others</span>
+            <span class="dv2-collect-item__sub">Offer tips or guidance when you can.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

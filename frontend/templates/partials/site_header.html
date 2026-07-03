@@ -15,7 +15,7 @@
       {% if is_logged_in %}
       <a href="{{ url_for('dashboard_page') }}" class="site-header__link {% if active_page == 'dashboard' %}is-active{% endif %}">Dashboard</a>
       <a href="{{ url_for('simulations_page') }}" class="site-header__link {% if active_page == 'simulations' %}is-active{% endif %}">Modules</a>
-      <span class="site-header__link site-header__link--muted">Community</span>
+      <a href="{{ url_for('forum_page') }}" class="site-header__link {% if active_page == 'community' %}is-active{% endif %}">Community</a>
       <a href="{{ url_for('profile_page') }}" class="site-header__link {% if active_page == 'profile' %}is-active{% endif %}">Profile</a>
       {% else %}
       <a href="#approach" class="site-header__link">Approach</a>
@@ -26,7 +26,7 @@
 
     <div class="site-header__actions">
       {% if is_logged_in %}
-      {% if active_page in ['dashboard', 'simulations', 'profile', 'quizzes', 'leaderboard', 'collection'] %}
+      {% if active_page in ['dashboard', 'simulations', 'profile', 'quizzes', 'leaderboard', 'collection', 'community'] %}
       <button
         type="button"
         class="site-header__cta site-header__cta--progress"
@@ -64,9 +64,9 @@
     {% if is_logged_in %}
     <a href="{{ url_for('dashboard_page') }}" class="{% if active_page == 'dashboard' %}is-active{% endif %}">Dashboard</a>
     <a href="{{ url_for('simulations_page') }}">Modules</a>
-    <span style="padding:12px 14px;color:#4b5563;font-weight:500;">Community</span>
+    <a href="{{ url_for('forum_page') }}" class="{% if active_page == 'community' %}is-active{% endif %}">Community</a>
     <a href="{{ url_for('profile_page') }}">Profile</a>
-    {% if active_page in ['dashboard', 'simulations', 'profile', 'quizzes', 'leaderboard', 'collection'] %}
+    {% if active_page in ['dashboard', 'simulations', 'profile', 'quizzes', 'leaderboard', 'collection', 'community'] %}
     <button type="button" class="site-header__mobile-progress" id="header-progress-toggle-mobile">Progress</button>
     {% else %}
     <a href="{{ url_for('dashboard_page') }}">Progress</a>

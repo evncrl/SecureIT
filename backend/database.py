@@ -7,9 +7,11 @@ from functools import lru_cache
 from typing import Any
 
 try:
+    from bson.objectid import ObjectId
     from pymongo import MongoClient
     from pymongo.errors import PyMongoError
 except ImportError:  # pragma: no cover - dependency may not be installed yet
+    ObjectId = None
     MongoClient = None
 
     class PyMongoError(Exception):
@@ -887,6 +889,175 @@ def _leaderboard_collection():
     except PyMongoError:
         pass
     return collection
+
+
+def _normalize_object_id(value: str):
+    if ObjectId is None:
+        return None
+    try:
+        return ObjectId(value)
+    except Exception:
+        return None
+
+
+def _forum_posts_collection():
+    collection = _collection("forum_posts")
+    if collection is None:
+        return None
+    try:
+        collection.create_index([("created_at", -1)])
+        collection.create_index([("email", 1)])
+    except PyMongoError:
+        pass
+    return collection
+
+
+def create_forum_post(email: str, author_name: str, content: str, profile_picture: str = ""):
+    collection = _forum_posts_collection()
+    if collection is None:
+        return None
+
+    try:
+        return collection.insert_one(
+            {
+                "email": _normalize_email(email),
+                "author_name": author_name.strip() or "Secure-IT Learner",
+                "profile_picture": profile_picture.strip(),
+                "content": content.strip(),
+                "likes": [],
+                "comments": [],
+                "created_at": _utcnow(),
+                "updated_at": None,
+            }
+        )
+    except PyMongoError:
+        return None
+
+
+def _forum_post_to_dict(doc: dict[str, Any], viewer_email: str = "") -> dict[str, Any]:
+    likes = [str(item) for item in doc.get("likes", []) if item]
+    viewer_email = _normalize_email(viewer_email)
+    return {
+        "id": str(doc.get("_id")),
+        "author_name": str(doc.get("author_name", "Secure-IT Learner")),
+        "profile_picture": str(doc.get("profile_picture", "")),
+        "content": str(doc.get("content", "")),
+        "created_at": doc.get("created_at"),
+        "updated_at": doc.get("updated_at"),
+        "likes_count": len(likes),
+        "likes": likes,
+        "liked_by_viewer": viewer_email and viewer_email in likes,
+        "is_author": _normalize_email(doc.get("email", "")) == viewer_email,
+        "comments": [
+            {
+                "author_name": str(comment.get("author_name", "Secure-IT Learner")),
+                "profile_picture": str(comment.get("profile_picture", "")),
+                "content": str(comment.get("content", "")),
+                "created_at": comment.get("created_at"),
+            }
+            for comment in doc.get("comments", [])
+        ],
+    }
+
+
+def get_forum_post(post_id: str) -> dict[str, Any] | None:
+    collection = _forum_posts_collection()
+    if collection is None:
+        return None
+    object_id = _normalize_object_id(post_id)
+    if object_id is None:
+        return None
+
+    try:
+        document = collection.find_one({"_id": object_id})
+        if not document:
+            return None
+        return _forum_post_to_dict(document)
+    except PyMongoError:
+        return None
+
+
+def update_forum_post(post_id: str, email: str, content: str) -> bool:
+    collection = _forum_posts_collection()
+    if collection is None:
+        return False
+    object_id = _normalize_object_id(post_id)
+    if object_id is None:
+        return False
+
+    try:
+        result = collection.update_one(
+            {"_id": object_id, "email": _normalize_email(email)},
+            {"$set": {"content": content.strip(), "updated_at": _utcnow()}},
+        )
+        return result.matched_count == 1
+    except PyMongoError:
+        return False
+
+
+def toggle_forum_post_like(post_id: str, email: str) -> bool:
+    collection = _forum_posts_collection()
+    if collection is None:
+        return False
+    object_id = _normalize_object_id(post_id)
+    if object_id is None:
+        return False
+
+    user_email = _normalize_email(email)
+    try:
+        document = collection.find_one({"_id": object_id}, projection=["likes"])
+        if document is None:
+            return False
+
+        if user_email in document.get("likes", []):
+            update = {"$pull": {"likes": user_email}}
+        else:
+            update = {"$addToSet": {"likes": user_email}}
+
+        result = collection.update_one({"_id": object_id}, update)
+        return result.matched_count == 1
+    except PyMongoError:
+        return False
+
+
+def add_forum_post_comment(post_id: str, email: str, author_name: str, profile_picture: str, content: str) -> bool:
+    collection = _forum_posts_collection()
+    if collection is None:
+        return False
+    object_id = _normalize_object_id(post_id)
+    if object_id is None:
+        return False
+
+    try:
+        result = collection.update_one(
+            {"_id": object_id},
+            {
+                "$push": {
+                    "comments": {
+                        "email": _normalize_email(email),
+                        "author_name": author_name.strip() or "Secure-IT Learner",
+                        "profile_picture": profile_picture.strip(),
+                        "content": content.strip(),
+                        "created_at": _utcnow(),
+                    }
+                }
+            },
+        )
+        return result.matched_count == 1
+    except PyMongoError:
+        return False
+
+
+def list_forum_posts(limit: int = 40, viewer_email: str = "") -> list[dict[str, Any]]:
+    collection = _forum_posts_collection()
+    if collection is None:
+        return []
+
+    try:
+        documents = list(collection.find({}, sort=[("created_at", -1)]).limit(limit))
+        return [_forum_post_to_dict(doc, viewer_email=viewer_email) for doc in documents]
+    except PyMongoError:
+        return []
 
 
 def _simulation_retakes_collection():
