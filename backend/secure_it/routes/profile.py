@@ -6,6 +6,7 @@ from database import (
     get_app_shell_context,
     get_leaderboard,
     get_user_rank,
+    list_forum_posts,
     update_user_by_email,
     MODULE_BADGES,
 )
@@ -102,6 +103,7 @@ def profile_page():
     ]
 
     leaderboard = get_leaderboard(limit=8)
+    recent_community_posts = list_forum_posts(limit=5, viewer_email=email)
 
     return make_layout(
         "profile",
@@ -116,4 +118,5 @@ def profile_page():
         milestone_badges=milestone_badges,
         all_namecards=all_namecards,
         leaderboard=leaderboard,
+        recent_community_posts=recent_community_posts,
     )
