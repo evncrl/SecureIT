@@ -346,6 +346,7 @@
         <section class="pf-card">
           <div class="pf-card__title-row">
             <h3 class="pf-card__title">Recent Community Posts</h3>
+            <a href="{{ url_for('forum_page') }}" class="pf-btn pf-btn--ghost pf-btn--sm pf-card__action">View all</a>
           </div>
           <div class="pf-community-list">
             {% if recent_community_posts %}
