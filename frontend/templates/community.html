@@ -382,6 +382,11 @@
                 </form>
                 {% if post.is_author %}
                 <a href="{{ url_for('forum_page', edit_id=post.id) }}" class="dv2-link-button">Edit</a>
+                <form action="{{ url_for('forum_page') }}" method="post" class="dv2-inline-form">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="post_id" value="{{ post.id }}">
+                  <button type="submit" class="dv2-link-button" onclick="return confirm('Delete this post?');">Delete</button>
+                </form>
                 {% endif %}
               </div>
             </div>

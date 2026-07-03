@@ -995,6 +995,21 @@ def update_forum_post(post_id: str, email: str, content: str) -> bool:
         return False
 
 
+def delete_forum_post(post_id: str, email: str) -> bool:
+    collection = _forum_posts_collection()
+    if collection is None:
+        return False
+    object_id = _normalize_object_id(post_id)
+    if object_id is None:
+        return False
+
+    try:
+        result = collection.delete_one({"_id": object_id, "email": _normalize_email(email)})
+        return result.deleted_count == 1
+    except PyMongoError:
+        return False
+
+
 def toggle_forum_post_like(post_id: str, email: str) -> bool:
     collection = _forum_posts_collection()
     if collection is None:

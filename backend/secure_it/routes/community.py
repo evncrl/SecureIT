@@ -4,6 +4,7 @@ from secure_it import login_required, make_layout
 from database import (
     add_forum_post_comment,
     create_forum_post,
+    delete_forum_post,
     get_app_shell_context,
     list_forum_posts,
     toggle_forum_post_like,
@@ -69,6 +70,14 @@ def forum_page():
             else:
                 error = "Unable to submit your comment."
 
+        elif action == "delete":
+            if not post_id:
+                error = "Unable to find the post to delete."
+            elif delete_forum_post(post_id=post_id, email=email):
+                return redirect(url_for("forum_page", deleted="1"))
+            else:
+                error = "You can only delete your own post."
+
         else:
             error = "Unknown forum action."
 
@@ -80,6 +89,8 @@ def forum_page():
         success = "Your like has been recorded."
     elif request.args.get("commented") == "1":
         success = "Your comment was added."
+    elif request.args.get("deleted") == "1":
+        success = "Your post has been deleted."
 
     edit_id = request.args.get("edit_id", "")
     posts = list_forum_posts(limit=40, viewer_email=email)
